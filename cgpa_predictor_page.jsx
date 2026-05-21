@@ -161,10 +161,17 @@ export default function CGPAPredictor() {
             </p>
             <p style={styles.resultValue}>{result.predicted_cgpa.toFixed(2)}</p>
             <div style={styles.statsRow}>
-              <span style={styles.stat}>RMSE: {result.rmse}</span>
+              <span style={styles.stat}>CV RMSE: {result.cv_rmse ?? result.rmse}</span>
               <span style={styles.stat}>
-                R²: {result.r2 !== null ? result.r2 : "N/A"}
+                CV R²: {(result.cv_r2 ?? result.r2) !== null
+                  ? (result.cv_r2 ?? result.r2)
+                  : "N/A"}
               </span>
+              {result.model && (
+                <span style={{ ...styles.stat, background: "#ede9fe", borderColor: "#c4b5fd" }}>
+                  {result.model}
+                </span>
+              )}
             </div>
           </div>
         )}
