@@ -1,0 +1,157 @@
+================================================================
+        CGPA PREDICTOR — HOW TO RUN & INTEGRATE WITH NEXT.JS
+================================================================
+
+FILES IN THIS FOLDER
+--------------------
+  cgpa_predictor.py       →  Standalone CLI Python predictor
+  api_server.py           →  Flask API server (connect to Next.js)
+  cgpa_predictor_page.jsx →  Drop-in Next.js page component
+  student_cgpa_ml.csv     →  Training data
+
+
+================================================================
+PART 1 — RUN THE CLI PYTHON PROGRAM (STANDALONE)
+================================================================
+
+STEP 1 — Install Python dependencies
+--------------------------------------
+  pip install pandas numpy scikit-learn
+
+STEP 2 — Run the script
+-------------------------
+  cd C:\Users\2480329\model
+  python cgpa_predictor.py
+
+STEP 3 — Follow the prompts
+-----------------------------
+  - Enter how many semester CGPAs you want to input (1 to 7)
+  - Enter each CGPA value (0.0 – 10.0)
+  - The model will print the predicted next semester CGPA
+
+
+================================================================
+PART 2 — RUN THE FLASK API SERVER (FOR NEXT.JS INTEGRATION)
+================================================================
+
+STEP 1 — Install Python dependencies
+--------------------------------------
+  pip install pandas numpy scikit-learn flask flask-cors
+
+STEP 2 — Start the API server
+-------------------------------
+  cd C:\Users\2480329\model
+  python api_server.py
+
+  The server starts at:  http://localhost:5000
+  Keep this terminal open while using the Next.js app.
+
+STEP 3 — Test the API (optional)
+----------------------------------
+  Open a new terminal and run:
+
+  curl -X POST http://localhost:5000/predict \
+    -H "Content-Type: application/json" \
+    -d "{\"cgpa_values\": [7.5, 7.8, 8.0, 8.2, 7.9]}"
+
+  Expected response:
+  {
+    "predicted_cgpa": 8.24,
+    "predicted_semester": 6,
+    "rmse": 0.3821,
+    "r2": 0.8104
+  }
+
+  Other endpoints:
+    GET  http://localhost:5000/health       → server status
+    GET  http://localhost:5000/models       → available model info
+
+
+================================================================
+PART 3 — INTEGRATE WITH NEXT.JS PROJECT
+================================================================
+
+REQUIREMENTS
+  - Node.js 18+
+  - An existing Next.js project (App Router or Pages Router)
+
+STEP 1 — Copy the page component
+----------------------------------
+  Copy  cgpa_predictor_page.jsx  into your Next.js project:
+
+  App Router  (Next.js 13+):
+    → app/cgpa/page.jsx
+
+  Pages Router:
+    → pages/cgpa.jsx
+
+  Then visit:  http://localhost:3000/cgpa
+
+STEP 2 — Set the API URL (environment variable)
+-------------------------------------------------
+  In your Next.js project root, create or edit  .env.local:
+
+    NEXT_PUBLIC_API_URL=http://localhost:5000
+
+  If you deploy the Flask API to a server, replace with:
+    NEXT_PUBLIC_API_URL=https://your-api-domain.com
+
+STEP 3 — Start both servers
+-----------------------------
+  Terminal 1 (Python API):
+    cd C:\Users\2480329\model
+    python api_server.py
+
+  Terminal 2 (Next.js):
+    cd <your-nextjs-project>
+    npm run dev
+
+  Open:  http://localhost:3000/cgpa
+
+
+================================================================
+PART 4 — PRODUCTION DEPLOYMENT TIPS
+================================================================
+
+Python API
+  - Use gunicorn instead of Flask dev server:
+      pip install gunicorn
+      gunicorn -w 4 -b 0.0.0.0:5000 api_server:app
+
+  - Or deploy to a cloud service (Render, Railway, Heroku, etc.)
+    and update NEXT_PUBLIC_API_URL in your Next.js env config.
+
+CORS
+  - The Flask server already allows all origins for development.
+  - For production, edit api_server.py and change:
+      CORS(app)
+    to:
+      CORS(app, origins=["https://your-nextjs-domain.com"])
+
+Model Persistence (optional speed-up)
+  - The API server re-trains every time it starts.
+  - To save/load trained models, add joblib:
+      pip install joblib
+    Then save:  joblib.dump(models, "models.pkl")
+    And load:   models = joblib.load("models.pkl")
+
+
+================================================================
+TROUBLESHOOTING
+================================================================
+
+"Module not found"
+  → Run:  pip install pandas numpy scikit-learn flask flask-cors
+
+"CORS error in browser"
+  → Make sure api_server.py is running and flask-cors is installed
+
+"Connection refused" in Next.js
+  → Make sure the Flask server is running on port 5000
+  → Check NEXT_PUBLIC_API_URL in .env.local
+
+"Python not found"
+  → Install Python from https://python.org (check "Add to PATH")
+  → Or use:  py cgpa_predictor.py  (Windows Python Launcher)
+
+================================================================
